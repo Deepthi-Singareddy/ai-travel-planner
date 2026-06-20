@@ -1,33 +1,45 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
+  const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const handleLogin = async () => {
-    const response = await fetch(
-  "http://127.0.0.1:5000/api/auth/login",
-  {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      email,
-      password,
-    }),
-  }
-);
+    try {
+      const response = await fetch(
+        "https://ai-travel-planner-pjfe.onrender.com/api/auth/login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email,
+            password,
+          }),
+        }
+      );
 
-    const data = await response.json();
+      const data = await response.json();
 
-    console.log(data);
+      console.log(data);
 
-    if (data.token) {
-      localStorage.setItem("token", data.token);
-      alert("Login Success");
+      if (data.token) {
+        localStorage.setItem("token", data.token);
+        alert("Login Success");
+
+        router.push("/dashboard");
+      } else {
+        alert(data.message || "Login Failed");
+      }
+    } catch (error) {
+      console.error(error);
+      alert("Server Error");
     }
   };
 
